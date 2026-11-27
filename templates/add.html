@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-
-<h2>Добавить новый тур </h2>
+<h1>Добавить новый тур</h1>
 
 {% if errors %}
     {% for error in errors %}
@@ -12,33 +11,36 @@
 
 <form method="POST">
 
-    <p>
-        <label>Название тура:</label><br>
-        <input type="text" name="title" value="{{ title or '' }}">
-    </p>
+    <p>Название тура:</p>
+    <input type="text" name="title" value="{{ title or '' }}" required>
 
-    <p>
-        <label>Описание:</label><br>
-        <textarea name="description">{{ description or '' }}</textarea>
-    </p>
+    <p>Описание:</p>
+    <textarea name="description" required>{{ description or '' }}</textarea>
 
-    <p>
-        <label>Страна:</label><br>
-        <input type="text" name="country" value="{{ country or '' }}">
-    </p>
+    <p>Страна:</p>
+    <input type="text" name="country" value="{{ country or '' }}" required>
 
-    <p>
-        <label>Продолжительность:</label><br>
-        <input type="text" name="duration" value="{{ duration or '' }}">
-    </p>
+    <p>Продолжительность:</p>
+    <input type="text" name="duration" value="{{ duration or '' }}" required>
 
-    <p>
-        <label>Цена:</label><br>
-        <input type="text" name="price" value="{{ price or '' }}">
-    </p>
+    <p>Цена:</p>
+    <input type="number" name="price" value="{{ price or '' }}" required>
 
+    <p>Ссылка на фотографию:</p>
+    <input type="text" name="image" value="{{ image or '' }}">
+
+    <p>Категория:</p>
+    <select name="category_id" required>
+        <option value="">Выберите категорию</option>
+        {% for category in categories %}
+            <option value="{{ category.id }}">
+                {{ category.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
     <button type="submit">Добавить тур</button>
 
 </form>
-
 {% endblock %}

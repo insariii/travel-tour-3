@@ -2,27 +2,26 @@
 
 {% block content %}
 
-<h2>Наши туристические туры </h2>
-
-<p>Выбирайте направление для своего следующего путешествия!</p>
+<h2>Наши туристические туры</h2>
 
 <form method="GET" action="{{ url_for('index') }}">
-    <input type="text" name="q"
-           placeholder="Введите название тура или страну"
-           value="{{ search_query }}">
+    <input
+        type="text"
+        name="q"
+        placeholder="Поиск по названию или стране"
+        value="{{ search_query }}"
+    >
     <button type="submit">Найти</button>
 </form>
 
 <br>
 
 {% if tours %}
-
     {% for tour in tours %}
-
-        <div style="border: 1px solid #ddd; padding: 15px; margin: 15px 0;">
+        <div style="border: 1px solid #ccc; padding: 15px; margin-bottom: 20px;">
 
             {% if tour.image %}
-                <img src="{{ tour.image }}" width="350">
+                <img src="{{ tour.image }}" alt="{{ tour.title }}" width="250">
             {% endif %}
 
             <h3>{{ tour.title }}</h3>
@@ -30,19 +29,16 @@
             <p>Страна: {{ tour.country }}</p>
             <p>Продолжительность: {{ tour.duration }}</p>
             <p>Цена: {{ tour.price }} руб.</p>
+            <p>Категория: {{ tour.category_name or 'Не указана' }}</p>
 
             <a href="{{ url_for('detail', tour_id=tour.id) }}">
-                Подробнее о туре
+                Подробнее
             </a>
 
         </div>
-
     {% endfor %}
-
 {% else %}
-
     <p>Туры не найдены.</p>
-
 {% endif %}
 
 {% endblock %}

@@ -6,23 +6,27 @@
 </head>
 <body>
 
-    <h1> Travel Tour — мир путешествий</h1>
+    <header>
+        <h1>Travel Tour</h1>
 
-    <nav>
-        <a href="{{ url_for('index') }}">Главная</a> |
-        <a href="{{ url_for('add_tour') }}">Добавить тур</a>
-    </nav>
+        <nav>
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('index') }}">Главная</a>
+                <a href="{{ url_for('add_tour') }}">Добавить тур</a>
+                <a href="{{ url_for('logout') }}">Выйти ({{ session.get('username') }})</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Войти</a>
+                <a href="{{ url_for('register') }}">Регистрация</a>
+            {% endif %}
+        </nav>
+    </header>
 
     <hr>
 
-    {% block content %}
-    {% endblock %}
-
-    <hr>
-
-    <footer>
-        <p>Travel Tour © 2026</p>
-    </footer>
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
 
 </body>
 </html>

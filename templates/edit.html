@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-
-<h2>Редактировать тур: {{ tour.title }}</h2>
+<h1>Редактировать тур</h1>
 
 {% if errors %}
     {% for error in errors %}
@@ -12,39 +11,41 @@
 
 <form method="POST">
 
-    <p>
-        Название тура:<br>
-        <input type="text" name="title"
-               value="{{ title if title is defined else tour.title }}">
-    </p>
+    <p>Название тура:</p>
+    <input type="text" name="title"
+           value="{{ title if title is defined else tour.title }}" required>
 
-    <p>
-        Описание:<br>
-        <textarea name="description">{{ description if description is defined else tour.description }}</textarea>
-    </p>
+    <p>Описание:</p>
+    <textarea name="description" required>{{ description if description is defined else tour.description }}</textarea>
 
-    <p>
-        Страна:<br>
-        <input type="text" name="country"
-               value="{{ country if country is defined else tour.country }}">
-    </p>
+    <p>Страна:</p>
+    <input type="text" name="country"
+           value="{{ country if country is defined else tour.country }}" required>
 
-    <p>
-        Продолжительность:<br>
-        <input type="text" name="duration"
-               value="{{ duration if duration is defined else tour.duration }}">
-    </p>
+    <p>Продолжительность:</p>
+    <input type="text" name="duration"
+           value="{{ duration if duration is defined else tour.duration }}" required>
 
-    <p>
-        Цена:<br>
-        <input type="text" name="price"
-               value="{{ price if price is defined else tour.price }}">
-    </p>
+    <p>Цена:</p>
+    <input type="number" name="price"
+           value="{{ price if price is defined else tour.price }}" required>
 
+    <p>Ссылка на фотографию:</p>
+    <input type="text" name="image"
+           value="{{ image if image is defined else tour.image or '' }}">
+
+    <p>Категория:</p>
+    <select name="category_id" required>
+        {% for category in categories %}
+            <option value="{{ category.id }}"
+                {% if category.id == tour.category_id %}selected{% endif %}>
+                {{ category.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
     <button type="submit">Сохранить изменения</button>
 
 </form>
-
-<a href="{{ url_for('detail', tour_id=tour.id) }}">Назад</a>
-
 {% endblock %}

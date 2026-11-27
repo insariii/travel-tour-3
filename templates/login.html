@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Вход в аккаунт</h1>
+
+{% if errors %}
+    {% for error in errors %}
+        <p style="color: red;">{{ error }}</p>
+    {% endfor %}
+{% endif %}
+
+<form method="POST">
+    <p>Имя пользователя:</p>
+    <input type="text" name="username" required>
+
+    <p>Пароль:</p>
+    <input type="password" name="password" required>
+
+    <br><br>
+    <button type="submit">Войти</button>
+</form>
+
+<p>Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрироваться</a></p>
+{% endblock %}

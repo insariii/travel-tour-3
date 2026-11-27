@@ -5,7 +5,7 @@
 <h2>{{ tour.title }}</h2>
 
 {% if tour.image %}
-    <img src="{{ tour.image }}" width="350">
+    <img src="{{ tour.image }}" alt="{{ tour.title }}" width="400">
 {% endif %}
 
 <p><b>Страна:</b> {{ tour.country }}</p>
@@ -16,16 +16,17 @@
 
 <p><b>Цена:</b> {{ tour.price }} руб.</p>
 
-<hr>
+<p><b>Категория:</b> {{ tour.category_name or 'Не указана' }}</p>
+
+<br>
 
 <a href="{{ url_for('edit_tour', tour_id=tour.id) }}">
-    Редактировать тур
+    Редактировать
 </a>
 
-<br><br>
-
 <form method="POST"
-      action="{{ url_for('delete_tour', tour_id=tour.id) }}">
+      action="{{ url_for('delete_tour', tour_id=tour.id) }}"
+      onsubmit="return confirm('Вы действительно хотите удалить этот тур?');">
 
     <button type="submit">Удалить тур</button>
 
@@ -33,6 +34,6 @@
 
 <br>
 
-<a href="{{ url_for('index') }}">Вернуться к списку туров</a>
+<a href="{{ url_for('index') }}">Вернуться к турам</a>
 
 {% endblock %}
