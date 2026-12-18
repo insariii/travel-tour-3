@@ -1,14 +1,51 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 from flask_session import Session
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 import sqlite3
+import os
+import uuid
+
 
 app = Flask(__name__)
 
 app.config["SECRET_KEY"] = "travel-tour-secret-key"
 app.config["SESSION_TYPE"] = "filesystem"
 
+# Настройки загрузки фотографий
+UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads")
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
 Session(app)
+
+
+# Проверка формата фотографии
+def allowed_file(filename):
+    return (
+        "." in filename
+        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+    )
+
+
+# Сохранение фотографии
+def save_image(file):
+    if not file or file.filename == "":
+        return None, None
+
+    if not allowed_file(file.filename):
+        return None, "Разрешены только изображения PNG, JPG, JPEG, GIF и WEBP"
+
+    extension = secure_filename(file.filename).rsplit(".", 1)[1].lower()
+    filename = f"{uuid.uuid4().hex}.{extension}"
+
+    file.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
+
+    return f"/static/uploads/{filename}", None
 
 
 # Подключение к базе данных
@@ -194,7 +231,6 @@ def add_tour():
         country = request.form.get("country", "").strip()
         duration = request.form.get("duration", "").strip()
         price = request.form.get("price", "").strip()
-        image = request.form.get("image", "").strip()
         category_id = request.form.get("category_id", "")
 
         errors = []
@@ -212,6 +248,14 @@ def add_tour():
         if not category_id or not category_id.isdigit():
             errors.append("Выберите категорию")
 
+        image = None
+
+        if not errors:
+            image, image_error = save_image(request.files.get("image"))
+
+            if image_error:
+                errors.append(image_error)
+
         if errors:
             conn.close()
             return render_template(
@@ -222,8 +266,7 @@ def add_tour():
                 description=description,
                 country=country,
                 duration=duration,
-                price=price,
-                image=image
+                price=price
             )
 
         conn.execute("""
@@ -269,7 +312,6 @@ def edit_tour(tour_id):
         country = request.form.get("country", "").strip()
         duration = request.form.get("duration", "").strip()
         price = request.form.get("price", "").strip()
-        image = request.form.get("image", "").strip()
         category_id = request.form.get("category_id", "")
 
         errors = []
@@ -286,6 +328,16 @@ def edit_tour(tour_id):
             errors.append("Введите правильную цену")
         if not category_id or not category_id.isdigit():
             errors.append("Выберите категорию")
+
+        image = tour["image"]
+
+        if not errors:
+            new_image, image_error = save_image(request.files.get("image"))
+
+            if image_error:
+                errors.append(image_error)
+            elif new_image:
+                image = new_image
 
         if errors:
             conn.close()

@@ -9,7 +9,7 @@
     {% endfor %}
 {% endif %}
 
-<form method="POST">
+<form method="POST" enctype="multipart/form-data">
 
     <p>Название тура:</p>
     <input type="text" name="title" value="{{ title or '' }}" required>
@@ -26,8 +26,8 @@
     <p>Цена:</p>
     <input type="number" name="price" value="{{ price or '' }}" required>
 
-    <p>Ссылка на фотографию:</p>
-    <input type="text" name="image" value="{{ image or '' }}">
+    <p>Фотография тура:</p>
+    <input type="file" name="image" accept="image/*">
 
     <p>Категория:</p>
     <select name="category_id" required>
